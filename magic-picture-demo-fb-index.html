@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Magic Picture Demo (Safe)</title>
+<style>
+    :root {
+      --bg: #0b1020;
+      --card: #101936;
+      --text: #e6ecff;
+      --muted: #a7b3d1;
+      --accent: #6ea8fe;
+      --success: #44d19b;
+      --warning: #ffcc66;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, Noto Sans, 'Helvetica Neue', sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, #121a35 0%, var(--bg) 55%) fixed;
+      color: var(--text);
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    }
+    .wrap {
+      width: 100%; max-width: 720px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 8px; font-weight: 700; letter-spacing: 0.2px; }
+    p { margin: 0 0 14px; color: var(--muted); }
+    .media {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #0a0f24;
+    }
+    .media button, .media img { display: block; width: 100%; }
+    .hero {
+      aspect-ratio: 16/9; display: grid; place-items: center; cursor: pointer;
+      background: linear-gradient(120deg, #0e1535, #0a1028);
+      position: relative;
+      user-select: none;
+    }
+    .hero .hint {
+      position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: var(--muted);
+      font-size: 14px;
+    }
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+    .progress {
+      height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 0;
+      display: none;
+    }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width 120ms linear; }
+    .result {
+      display: none; padding: 18px; border-radius: 16px; margin-top: 12px;
+      background: linear-gradient(180deg, rgba(68,209,155,0.07), rgba(68,209,155,0.05));
+      border: 1px solid rgba(68,209,155,0.25);
+    }
+    .result .tag {
+      display: inline-block; font-size: 12px; padding: 4px 8px; border-radius: 999px; margin-bottom: 8px;
+      color: #0a3d2a; background: rgba(68,209,155,0.3); font-weight: 700; letter-spacing: 0.3px;
+    }
+    .name { font-size: 28px; font-weight: 800; letter-spacing: 0.2px; }
+    .footer {
+      margin-top: 16px; color: var(--muted); font-size: 13px;
+    }
+    .tiny { font-size: 12px; opacity: 0.9; }
+    .btn {
+      appearance: none; border: 0; outline: 0; cursor: pointer; border-radius: 999px; padding: 10px 14px;
+      font-weight: 700; background: linear-gradient(120deg, var(--accent), #9bd0ff); color: #0b1020;
+      box-shadow: 0 6px 18px rgba(110,168,254,0.35);
+    }
+    .stack { display: grid; gap: 12px; }
+    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+      background: rgba(255,255,255,0.06); padding: 8px 10px; border-radius: 8px; color: #d9e3ff;
+      word-break: break-all;
+    }
+    .reveal {
+      display: inline-block; min-width: 8px; border-right: 2px solid var(--text); animation: caret 0.8s steps(1) infinite;
+    }
+    @keyframes caret { 50% { border-color: transparent; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+<img alt="School Logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Facebook_Logo_%282019%29.svg/1200px-Facebook_Logo_%282019%29.svg.png" style="width:60px; vertical-align:middle; margin-right:8px; border-radius:6px;"/><h1 style="display:inline-block; vertical-align:middle">“Magic Picture” — Safe Classroom Demo</h1>
+<p>This is a harmless simulation to explain how a booby‑trapped image <em>seems</em> to reveal a name. No data is collected. You control the demo.</p>
+<div class="media">
+<div class="hero" id="hero"><img alt="Attractive Demo Image" src="https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?w=800&amp;q=80" style="width:100%;border-radius:12px;cursor:pointer;"/></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+<div class="result stack" id="result">
+<span class="tag">Demo Result</span>
+<div>Captured Facebook name (simulated): <span class="name" id="name"><span class="reveal"> </span></span></div>
+<div class="row">
+<div class="tiny">Tip: The name comes from the URL <span class="code">?name=YourName</span>.</div>
+<button class="btn" id="copy">Copy demo link</button>
+</div>
+</div>
+<div class="footer tiny">
+<p><strong>How to use in class:</strong> Share this file with a link like <span class="code">magic-picture-demo.html?name=Anisha</span>. Ask a volunteer to open it. After the fake “download”, it reveals <em>Anisha</em>, proving the idea. Then explain why real attacks are different (they exploit vulnerabilities).</p>
+</div>
+</div>
+<script>
+    // Utility: read ?name= from URL
+    function getNameFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('name');
+      if (!raw) return null;
+      try { return decodeURIComponent(raw).trim(); } catch (e) { return raw.trim(); }
+    }
+
+    const hero = document.getElementById('hero');
+    const progress = document.querySelector('.progress');
+    const bar = document.getElementById('bar');
+    const result = document.getElementById('result');
+    const nameEl = document.getElementById('name');
+    const copyBtn = document.getElementById('copy');
+
+    let demoName = "Er Krishna Sahani";
+
+    function typeOut(text, targetEl, speed=45) {
+      targetEl.innerHTML = '';
+      let i = 0;
+      const caret = document.createElement('span');
+      caret.className = 'reveal';
+      targetEl.appendChild(caret);
+      const timer = setInterval(() => {
+        if (i < text.length) {
+          caret.insertAdjacentText('beforebegin', text[i]);
+          i++;
+        } else {
+          clearInterval(timer);
+          caret.remove();
+        }
+      }, speed);
+    }
+
+    function fakeDownloadThenReveal() {
+      // If no name provided, prompt (harmless) to keep the flow smooth in class
+            hero.style.display = 'none';
+      progress.style.display = 'block';
+      let pct = 0;
+      const tick = setInterval(() => {
+        pct += Math.floor(Math.random() * 12) + 4; // jumpy progress for realism
+        if (pct >= 100) pct = 100;
+        bar.style.width = pct + '%';
+        if (pct >= 100) {
+          clearInterval(tick);
+          setTimeout(() => {
+            progress.style.display = 'none';
+            result.style.display = 'block';
+            typeOut(demoName, nameEl);
+          }, 400);
+        }
+      }, 160);
+    }
+
+    hero.addEventListener('click', fakeDownloadThenReveal);
+
+    copyBtn.addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      if (!demoName) {
+        url.searchParams.set('name', 'YourName');
+      } else {
+        url.searchParams.set('name', demoName);
+      }
+      navigator.clipboard.writeText(url.toString()).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy demo link', 1600);
+      });
+    }, false);
+  </script>
+</body>
+</html>
